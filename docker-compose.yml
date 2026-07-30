@@ -1,0 +1,16 @@
+# Optional convenience wrapper for local development (PLAN.md §4, §13).
+#
+# The canonical, documented way to run FinAlly is via scripts/start_mac.sh
+# (or scripts/start_windows.ps1) — this file is provided only so
+# `docker compose up` works for contributors who prefer it. Keep it in
+# sync with those scripts if you change port/volume/env behavior.
+
+services:
+  finally:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./db:/app/db
+    env_file:
+      - .env

@@ -1,0 +1,35 @@
+# E2E test infrastructure (PLAN.md §12). Spins up the production app image
+# (built from the root Dockerfile) plus a Playwright container that runs
+# against it. Browser deps stay out of the production image per PLAN.md §12.
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      - LLM_MOCK=true
+      - OPENROUTER_API_KEY=test-not-used
+      - MASSIVE_API_KEY=
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.48.0-jammy
+    working_dir: /work
+    volumes:
+      - ..:/work
+    environment:
+      - BASE_URL=http://app:8000
+      - CI=true
+    depends_on:
+      app:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "cd test && npm install --no-audit --no-fund && npx playwright test"

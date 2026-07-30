@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/*
+ * FinAlly terminal theme — PLAN.md §2.
+ * Base: near-black blues (#0d1117 / #1a1a2e family), never pure black.
+ * Accents: yellow #ecad0a, blue #209dd7, purple #753991 (submit/buy actions).
+ * Data is set in a monospace face throughout — a trading terminal's numbers
+ * are its signature, so tabular figures get the same visual weight as
+ * headings rather than being an afterthought.
+ */
+
+:root {
+  --bg-0: #0a0e14; /* page background */
+  --bg-1: #0d1117; /* panel background */
+  --bg-2: #141a24; /* raised panel / card */
+  --bg-3: #1a2130; /* hover / input background */
+  --border: #232b3a;
+  --border-bright: #2f3a4f;
+
+  --text-0: #e6ebf2; /* primary text */
+  --text-1: #93a1b5; /* secondary text */
+  --text-2: #5c6b82; /* muted / labels */
+
+  --accent-yellow: #ecad0a;
+  --accent-blue: #209dd7;
+  --accent-purple: #753991;
+
+  --up: #2fbf71;
+  --up-bg: rgba(47, 191, 113, 0.16);
+  --down: #e5484d;
+  --down-bg: rgba(229, 72, 77, 0.16);
+
+  /* System stacks only — no remote font downloads at build time, which
+   * matters for a static export built in restricted/offline CI environments. */
+  --font-display: -apple-system, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-data: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-0);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(32, 157, 215, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 100%, rgba(117, 57, 145, 0.08), transparent 45%);
+  color: var(--text-0);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--accent-blue);
+  color: var(--bg-0);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-bright);
+  border-radius: 4px;
+}
+
+/* Price flash — the signature micro-interaction. A tick briefly washes the
+ * row in green/red, then fades over ~500ms back to the panel background. */
+@keyframes flash-up {
+  0% {
+    background-color: var(--up-bg);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@keyframes flash-down {
+  0% {
+    background-color: var(--down-bg);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.flash-up {
+  animation: flash-up 500ms ease-out;
+}
+.flash-down {
+  animation: flash-down 500ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-up,
+  .flash-down {
+    animation: none;
+  }
+}
+
+/* Connection status dot */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  display: inline-block;
+  box-shadow: 0 0 6px currentColor;
+}

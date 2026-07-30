@@ -134,6 +134,11 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
+# FinAlly runtime SQLite database (PLAN.md §4, §7) — db/.gitkeep is tracked,
+# the generated database file is not.
+db/*.db
+db/*.db-journal
+
 # Environments
 .env
 .envrc
